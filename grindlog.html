@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="GrindLog"/>
+<meta name="theme-color" content="#0e0e0e"/>
+<title>GrindLog</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --orange: #f97316;
+    --orange-light: #fb923c;
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --text: #f1f1f1;
+    --muted: #71717a;
+    --dimmed: #3f3f46;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Mono', monospace; overscroll-behavior: none; }
+
+  /* HEADER */
+  #header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: #111; border-bottom: 1px solid var(--border);
+    padding: env(safe-area-inset-top, 12px) 20px 12px;
+    display: flex; align-items: flex-end; gap: 12px;
+  }
+  #header .logo { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--orange); letter-spacing: .06em; line-height: 1; }
+  #header .tagline { font-size: .6rem; color: var(--dimmed); letter-spacing: .1em; padding-bottom: 4px; }
+
+  /* TABS */
+  #tabs {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: #111; border-top: 1px solid var(--border);
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .tab-btn {
+    flex: 1; background: none; border: none; color: var(--muted);
+    font-family: 'DM Mono', monospace; font-size: .58rem; letter-spacing: .08em;
+    padding: 12px 4px 10px; cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; gap: 4px; transition: color .2s;
+  }
+  .tab-btn .icon { font-size: 1.3rem; }
+  .tab-btn.active { color: var(--orange); }
+  .tab-btn.active .icon { transform: scale(1.15); }
+
+  /* CONTENT */
+  #content {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 70px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 80px);
+    min-height: 100vh;
+    overflow-y: auto;
+  }
+
+  .panel { display: none; padding: 20px 16px; }
+  .panel.active { display: block; }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem;
+    color: var(--orange); letter-spacing: .06em; margin-bottom: 18px;
+  }
+
+  /* FORM */
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: .65rem; font-weight: 500; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; }
+  .field input, .field select {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); border-radius: 10px; padding: 13px 14px;
+    font-family: 'DM Mono', monospace; font-size: .9rem;
+    outline: none; transition: border-color .2s; appearance: none;
+  }
+  .field input:focus, .field select:focus { border-color: var(--orange); }
+  .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f97316' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .btn-primary {
+    width: 100%; background: var(--orange); color: #000;
+    border: none; border-radius: 10px; padding: 15px;
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: .1em;
+    cursor: pointer; margin-top: 6px; transition: background .15s, transform .1s;
+  }
+  .btn-primary:active { background: var(--orange-light); transform: scale(.98); }
+
+  /* HISTORY CARDS */
+  .session-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; margin-bottom: 16px;
+  }
+  .session-header {
+    background: var(--surface2); padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .session-date { font-family: 'Bebas Neue', sans-serif; font-size: 1.05rem; color: var(--orange); }
+  .tag {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 5px; padding: 2px 8px; font-size: .62rem; color: var(--muted);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: .75rem; }
+  th { color: var(--dimmed); padding: 8px 14px; text-align: left; font-weight: 400; border-bottom: 1px solid var(--border); }
+  th:last-child { text-align: right; }
+  td { padding: 8px 14px; color: #d4d4d8; border-bottom: 1px solid #1a1a1a; }
+  td:nth-child(2), td:nth-child(3) { text-align: center; color: var(--muted); }
+  td:last-child { text-align: right; color: var(--orange); font-weight: 500; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) { background: rgba(255,255,255,.02); }
+
+  /* FOOD CARDS */
+  .food-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 12px;
+  }
+  .food-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+  .food-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .food-macros { font-size: .68rem; color: var(--muted); display: flex; gap: 12px; }
+  .food-name { font-size: .85rem; color: var(--text); }
+  .food-notes { font-size: .72rem; color: var(--dimmed); margin-top: 4px; }
+
+  /* FILTER BAR */
+  .filter-bar { display: flex; gap: 10px; margin-bottom: 18px; }
+  .filter-bar select { flex: 1; }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty .emoji { font-size: 3rem; margin-bottom: 12px; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+    padding: 12px 20px; border-radius: 10px; font-size: .8rem;
+    z-index: 999; opacity: 0; transition: all .3s; pointer-events: none;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.success { background: #14532d; color: #bbf7d0; border: 1px solid #16a34a; }
+  #toast.error { background: #7f1d1d; color: #fecaca; border: 1px solid #dc2626; }
+
+  /* STATS BAR */
+  .stats-strip {
+    display: flex; gap: 0; margin-bottom: 20px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  }
+  .stat { flex: 1; padding: 12px 8px; text-align: center; border-right: 1px solid var(--border); }
+  .stat:last-child { border-right: none; }
+  .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: var(--orange); }
+  .stat-label { font-size: .58rem; color: var(--muted); letter-spacing: .08em; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="logo">GrindLog</div>
+  <div class="tagline">NO EXCUSES. NO SHORTCUTS.</div>
+</div>
+
+<div id="content">
+
+  <!-- LOG WORKOUT -->
+  <div class="panel active" id="panel-workout">
+    <div class="section-title">📋 Log a Set</div>
+    <div class="field"><label>Date</label><input type="date" id="w-date"/></div>
+    <div class="field"><label>Exercise</label><input list="ex-list" id="w-exercise" placeholder="e.g. Barbell Squat" autocomplete="off"/><datalist id="ex-list"></datalist></div>
+    <div class="grid2">
+      <div class="field"><label>Set #</label><input type="number" id="w-set" placeholder="1" min="1"/></div>
+      <div class="field"><label>Reps</label><input type="number" id="w-reps" placeholder="10" min="1"/></div>
+    </div>
+    <div class="field"><label>Weight</label><input id="w-weight" placeholder='e.g. 135 lbs or "Bodyweight"'/></div>
+    <button class="btn-primary" onclick="addWorkout()">+ LOG SET</button>
+  </div>
+
+  <!-- LOG FOOD -->
+  <div class="panel" id="panel-food">
+    <div class="section-title">🥗 Log Your Fuel</div>
+    <div class="grid2">
+      <div class="field"><label>Date</label><input type="date" id="f-date"/></div>
+      <div class="field"><label>Meal</label>
+        <select id="f-meal">
+          <option>Breakfast</option><option>Lunch</option><option>Dinner</option>
+          <option>Snack</option><option>Pre-Workout</option><option>Post-Workout</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Food / Meal Description</label><input id="f-food" placeholder="e.g. Grilled chicken, rice, broccoli"/></div>
+    <div class="grid2">
+      <div class="field"><label>Calories (est.)</label><input type="number" id="f-cal" placeholder="500"/></div>
+      <div class="field"><label>Protein g (est.)</label><input type="number" id="f-pro" placeholder="40"/></div>
+    </div>
+    <div class="field"><label>Notes (optional)</label><input id="f-notes" placeholder="e.g. Post-workout meal"/></div>
+    <button class="btn-primary" onclick="addFood()">+ LOG MEAL</button>
+  </div>
+
+  <!-- WORKOUT HISTORY -->
+  <div class="panel" id="panel-history">
+    <div class="section-title">📅 Workout History</div>
+    <div id="w-stats" class="stats-strip"></div>
+    <div class="filter-bar">
+      <div class="field" style="flex:1;margin:0"><select id="filter-date" onchange="renderHistory()"><option value="">All Sessions</option></select></div>
+      <div class="field" style="flex:1;margin:0"><select id="filter-ex" onchange="renderHistory()"><option value="">All Exercises</option></select></div>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+  <!-- FOOD HISTORY -->
+  <div class="panel" id="panel-foodlog">
+    <div class="section-title">🥗 Food Log</div>
+    <div id="f-stats" class="stats-strip"></div>
+    <div class="filter-bar">
+      <div class="field" style="flex:1;margin:0"><select id="filter-fdate" onchange="renderFoodLog()"><option value="">All Dates</option></select></div>
+    </div>
+    <div id="food-list"></div>
+  </div>
+
+</div>
+
+<!-- TABS -->
+<div id="tabs">
+  <button class="tab-btn active" onclick="switchTab('workout',this)"><span class="icon">🏋️</span>LOG</button>
+  <button class="tab-btn" onclick="switchTab('food',this)"><span class="icon">🥗</span>FOOD</button>
+  <button class="tab-btn" onclick="switchTab('history',this)"><span class="icon">📅</span>WORKOUTS</button>
+  <button class="tab-btn" onclick="switchTab('foodlog',this)"><span class="icon">📊</span>FOOD LOG</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────
+const SEED = [
+  ["Session 1 (Initial)","Chest Press",1,10,"85 lbs"],
+  ["Session 1 (Initial)","Chest Press",2,10,"105 lbs"],
+  ["Session 1 (Initial)","Chest Press",3,10,"105 lbs"],
+  ["Session 1 (Initial)","Chest Press",4,10,"105 lbs"],
+  ["Session 1 (Initial)","Seated Single Arm Row",1,10,"65 lbs"],
+  ["Session 1 (Initial)","Seated Single Arm Row",2,10,"65 lbs"],
+  ["Session 1 (Initial)","Seated Single Arm Row",3,10,"65 lbs"],
+  ["Session 1 (Initial)","Seated Single Arm Row",4,10,"65 lbs"],
+  ["Session 1 (Initial)","EZ Bar Curl",1,10,"60 lbs"],
+  ["Session 1 (Initial)","EZ Bar Curl",2,10,"60 lbs"],
+  ["Session 1 (Initial)","EZ Bar Curl",3,10,"60 lbs"],
+  ["Session 1 (Initial)","EZ Bar Curl",4,10,"60 lbs"],
+  ["Session 1 (Initial)","Standing Triceps Extension",1,10,"30 lbs"],
+  ["Session 1 (Initial)","Standing Triceps Extension",2,10,"30 lbs"],
+  ["Session 1 (Initial)","Standing Triceps Extension",3,10,"30 lbs"],
+  ["Session 1 (Initial)","Standing Triceps Extension",4,10,"30 lbs"],
+  ["Session 1 (Initial)","Shoulder Shrugs",1,10,"60 lbs"],
+  ["Session 1 (Initial)","Shoulder Shrugs",2,10,"60 lbs"],
+  ["Session 1 (Initial)","Shoulder Shrugs",3,10,"60 lbs"],
+  ["Session 1 (Initial)","Calf Raises",1,10,"60 lbs"],
+  ["Session 1 (Initial)","Calf Raises",2,10,"60 lbs"],
+  ["Session 1 (Initial)","Calf Raises",3,10,"60 lbs"],
+  ["Session 1 (Initial)","Incline Leg Press",1,10,"320 lbs"],
+  ["Session 1 (Initial)","Incline Leg Press",2,10,"320 lbs"],
+  ["Session 1 (Initial)","Incline Leg Press",3,10,"320 lbs"],
+  ["Session 1 (Initial)","Incline Leg Press",4,10,"320 lbs"],
+  ["Session 2","Assisted Pull Ups",1,10,"100 lb offset"],
+  ["Session 2","Assisted Pull Ups",2,8,"100 lb offset"],
+  ["Session 2","Assisted Pull Ups",3,8,"100 lb offset"],
+  ["Session 2","Lat Pulldown",1,10,"42.5 lbs"],
+  ["Session 2","Lat Pulldown",2,10,"42.5 lbs"],
+  ["Session 2","Lat Pulldown",3,10,"47.5 lbs"],
+  ["Session 2","Hanging Leg Raise",1,10,"Bodyweight"],
+  ["Session 2","Hanging Leg Raise",2,8,"Bodyweight"],
+  ["Session 2","Hanging Leg Raise",3,10,"Bodyweight"],
+  ["Session 2","Cable Crunch",1,12,"30 lbs"],
+  ["Session 2","Cable Crunch",2,12,"30 lbs"],
+  ["Session 2","Cable Crunch",3,12,"35 lbs"],
+  ["Session 2","Plank",1,60,"60 sec"],
+  ["Session 2","Plank",2,60,"60 sec"],
+  ["Session 3","Barbell Squat",1,8,"100 + bar"],
+  ["Session 3","Barbell Squat",2,8,"100 + bar"],
+  ["Session 3","Barbell Squat",3,8,"100 + bar"],
+  ["Session 3","Trap Bar Deadlift",1,8,"135 lbs"],
+  ["Session 3","Trap Bar Deadlift",2,8,"155 lbs"],
+  ["Session 3","Trap Bar Deadlift",3,8,"175 lbs"],
+  ["Session 3","Leg Curl",1,12,"115 lbs"],
+  ["Session 3","Leg Curl",2,12,"115 lbs"],
+  ["Session 3","Leg Curl",3,12,"115 lbs"],
+  ["Session 3","Calf Raise",1,12,"70 lbs"],
+  ["Session 3","Calf Raise",2,12,"70 lbs"],
+  ["Session 3","Calf Raise",3,12,"70 lbs"],
+  ["Session 3","Pallof Press",1,12,"25 lbs"],
+  ["Session 3","Pallof Press",2,12,"25 lbs"],
+  ["Session 3","Pallof Press",3,12,"25 lbs"],
+  ["Tue 3/3 PT","Front Rack Squat",1,8,"10 kg/hand"],
+  ["Tue 3/3 PT","Front Rack Squat",2,8,"12 kg/hand"],
+  ["Tue 3/3 PT","Front Rack Squat",3,8,"14 kg/hand"],
+  ["Tue 3/3 PT","Front Rack Squat",4,8,"16 kg/hand"],
+  ["Tue 3/3 PT","Neutral Grip Seated Row",1,10,"95 lbs"],
+  ["Tue 3/3 PT","Neutral Grip Seated Row",2,10,"105 lbs"],
+  ["Tue 3/3 PT","Neutral Grip Seated Row",3,10,"105 lbs"],
+  ["Tue 3/3 PT","DB Romanian Deadlift",1,10,"40 lbs"],
+  ["Tue 3/3 PT","DB Romanian Deadlift",2,10,"40 lbs"],
+  ["Tue 3/3 PT","DB Romanian Deadlift",3,10,"40 lbs"],
+  ["Fri PT","Trap Bar Deadlift",1,8,"155 lbs"],
+  ["Fri PT","Trap Bar Deadlift",2,8,"175 lbs"],
+  ["Fri PT","Trap Bar Deadlift",3,8,"175 lbs"],
+  ["Fri PT","Single Arm Chest Press",1,8,"30 lbs"],
+  ["Fri PT","Single Arm Chest Press",2,8,"30 lbs"],
+  ["Fri PT","Single Arm Chest Press",3,8,"30 lbs"],
+  ["Fri PT","Single Arm Chest Press",4,8,"30 lbs"],
+];
+
+function loadData() {
+  const raw = localStorage.getItem('grindlog_workouts');
+  if (raw) return JSON.parse(raw);
+  const seeded = SEED.map((r,i) => ({ id: i+1, date: r[0], exercise: r[1], set: r[2], reps: r[3], weight: r[4] }));
+  localStorage.setItem('grindlog_workouts', JSON.stringify(seeded));
+  return seeded;
+}
+function loadFood() {
+  const raw = localStorage.getItem('grindlog_food');
+  return raw ? JSON.parse(raw) : [];
+}
+function saveWorkouts(w) { localStorage.setItem('grindlog_workouts', JSON.stringify(w)); }
+function saveFood(f) { localStorage.setItem('grindlog_food', JSON.stringify(f)); }
+
+let workouts = loadData();
+let foods = loadFood();
+
+// ── INIT ──────────────────────────────────────────────────────────
+document.getElementById('w-date').value = today();
+document.getElementById('f-date').value = today();
+
+function today() {
+  return new Date().toISOString().slice(0,10);
+}
+
+// ── TABS ──────────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'history') { populateFilters(); renderHistory(); renderStats(); }
+  if (name === 'foodlog') { populateFoodFilters(); renderFoodLog(); renderFoodStats(); }
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────
+function toast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + type;
+  setTimeout(() => el.className = '', 2500);
+}
+
+// ── ADD WORKOUT ───────────────────────────────────────────────────
+function addWorkout() {
+  const date = document.getElementById('w-date').value;
+  const exercise = document.getElementById('w-exercise').value.trim();
+  const set = document.getElementById('w-set').value;
+  const reps = document.getElementById('w-reps').value;
+  const weight = document.getElementById('w-weight').value.trim();
+  if (!exercise || !set || !reps) { toast('Fill in exercise, set & reps!', 'error'); return; }
+  workouts.push({ id: Date.now(), date, exercise, set: +set, reps: +reps, weight: weight || 'Bodyweight' });
+  saveWorkouts(workouts);
+  document.getElementById('w-exercise').value = '';
+  document.getElementById('w-set').value = '';
+  document.getElementById('w-reps').value = '';
+  document.getElementById('w-weight').value = '';
+  refreshExList();
+  toast('Set logged. Keep grinding! 💪');
+}
+
+// ── ADD FOOD ──────────────────────────────────────────────────────
+function addFood() {
+  const date = document.getElementById('f-date').value;
+  const meal = document.getElementById('f-meal').value;
+  const food = document.getElementById('f-food').value.trim();
+  const cal = document.getElementById('f-cal').value;
+  const pro = document.getElementById('f-pro').value;
+  const notes = document.getElementById('f-notes').value.trim();
+  if (!food) { toast("What did you eat?! Don't leave me hanging.", 'error'); return; }
+  foods.push({ id: Date.now(), date, meal, food, calories: cal, protein: pro, notes });
+  saveFood(foods);
+  document.getElementById('f-food').value = '';
+  document.getElementById('f-cal').value = '';
+  document.getElementById('f-pro').value = '';
+  document.getElementById('f-notes').value = '';
+  toast('Fueling logged. Food is medicine! 🥗');
+}
+
+// ── FILTERS ───────────────────────────────────────────────────────
+function populateFilters() {
+  const dates = [...new Set(workouts.map(w => w.date))].reverse();
+  const exercises = [...new Set(workouts.map(w => w.exercise))].sort();
+  const fd = document.getElementById('filter-date');
+  const fx = document.getElementById('filter-ex');
+  const curD = fd.value, curX = fx.value;
+  fd.innerHTML = '<option value="">All Sessions</option>' + dates.map(d => `<option ${d===curD?'selected':''}>${d}</option>`).join('');
+  fx.innerHTML = '<option value="">All Exercises</option>' + exercises.map(e => `<option ${e===curX?'selected':''}>${e}</option>`).join('');
+}
+function populateFoodFilters() {
+  const dates = [...new Set(foods.map(f => f.date))].reverse();
+  const fd = document.getElementById('filter-fdate');
+  const cur = fd.value;
+  fd.innerHTML = '<option value="">All Dates</option>' + dates.map(d => `<option ${d===cur?'selected':''}>${d}</option>`).join('');
+}
+
+// ── RENDER HISTORY ────────────────────────────────────────────────
+function renderHistory() {
+  const fd = document.getElementById('filter-date').value;
+  const fx = document.getElementById('filter-ex').value;
+  const filtered = workouts.filter(w => (!fd || w.date===fd) && (!fx || w.exercise===fx));
+  const grouped = {};
+  filtered.forEach(w => { grouped[w.date] = grouped[w.date] || []; grouped[w.date].push(w); });
+  const keys = Object.keys(grouped).reverse();
+  const el = document.getElementById('history-list');
+  if (!keys.length) { el.innerHTML = '<div class="empty"><div class="emoji">🔍</div>No sessions match.</div>'; return; }
+  el.innerHTML = keys.map(date => {
+    const sets = grouped[date];
+    const exCount = [...new Set(sets.map(s => s.exercise))].length;
+    return `<div class="session-card">
+      <div class="session-header">
+        <span class="session-date">${date}</span>
+        <span class="tag">${exCount} exercise${exCount!==1?'s':''}</span>
+        <span class="tag">${sets.length} sets</span>
+      </div>
+      <table>
+        <thead><tr><th>Exercise</th><th>Set</th><th>Reps</th><th>Weight</th></tr></thead>
+        <tbody>${sets.map((s,i) => `<tr><td>${s.exercise}</td><td>${s.set}</td><td>${s.reps}</td><td>${s.weight}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  }).join('');
+}
+
+// ── RENDER FOOD LOG ───────────────────────────────────────────────
+function renderFoodLog() {
+  const fd = document.getElementById('filter-fdate').value;
+  const filtered = foods.filter(f => !fd || f.date===fd);
+  const el = document.getElementById('food-list');
+  if (!filtered.length) { el.innerHTML = '<div class="empty"><div class="emoji">🍽️</div>Nothing logged yet. You eating or what?</div>'; return; }
+  el.innerHTML = [...filtered].reverse().map(f => `
+    <div class="food-card">
+      <div class="food-meta">
+        <div class="food-tags">
+          <span class="tag">${f.date}</span>
+          <span class="tag" style="border-color:var(--orange);color:var(--orange)">${f.meal}</span>
+        </div>
+        <div class="food-macros">
+          ${f.calories ? `<span>🔥 ${f.calories} kcal</span>` : ''}
+          ${f.protein ? `<span>💪 ${f.protein}g</span>` : ''}
+        </div>
+      </div>
+      <div class="food-name">${f.food}</div>
+      ${f.notes ? `<div class="food-notes">${f.notes}</div>` : ''}
+    </div>`).join('');
+}
+
+// ── STATS ─────────────────────────────────────────────────────────
+function renderStats() {
+  const sessions = [...new Set(workouts.map(w => w.date))].length;
+  const totalSets = workouts.length;
+  const totalReps = workouts.reduce((a,w) => a + w.reps, 0);
+  document.getElementById('w-stats').innerHTML = `
+    <div class="stat"><div class="stat-val">${sessions}</div><div class="stat-label">SESSIONS</div></div>
+    <div class="stat"><div class="stat-val">${totalSets}</div><div class="stat-label">TOTAL SETS</div></div>
+    <div class="stat"><div class="stat-val">${totalReps}</div><div class="stat-label">TOTAL REPS</div></div>`;
+}
+function renderFoodStats() {
+  const meals = foods.length;
+  const totalCal = foods.reduce((a,f) => a + (parseInt(f.calories)||0), 0);
+  const totalPro = foods.reduce((a,f) => a + (parseInt(f.protein)||0), 0);
+  document.getElementById('f-stats').innerHTML = `
+    <div class="stat"><div class="stat-val">${meals}</div><div class="stat-label">MEALS</div></div>
+    <div class="stat"><div class="stat-val">${totalCal}</div><div class="stat-label">TOTAL KCAL</div></div>
+    <div class="stat"><div class="stat-val">${totalPro}g</div><div class="stat-label">PROTEIN</div></div>`;
+}
+
+// ── EXERCISE AUTOCOMPLETE ─────────────────────────────────────────
+function refreshExList() {
+  const exercises = [...new Set(workouts.map(w => w.exercise))].sort();
+  document.getElementById('ex-list').innerHTML = exercises.map(e => `<option value="${e}"/>`).join('');
+}
+refreshExList();
+</script>
+</body>
+</html>
